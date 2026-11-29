@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-head"><div><div class="eyebrow"><span class="eyebrow-dot"></span> RINGKASAN AKADEMIK</div><h1>Selamat datang, <em>{{ session.get('full_name') }}.</em></h1><p>Berikut data mahasiswa yang terdaftar di sistem.</p></div><div class="date-pill"><span class="date-icon">▦</span> {{ today_label }}</div></section>
+<section class="stats-grid account-stats">
+<article class="stat-card stat-indigo"><div class="stat-top"><span>Total akun</span><span class="stat-icon">♙</span></div><div class="stat-value">{{ total_users }}</div><div class="stat-caption">Akun terdaftar</div></article>
+<article class="stat-card stat-teal"><div class="stat-top"><span>Pengguna baru hari ini</span><span class="stat-icon">✦</span></div><div class="stat-value">{{ new_today }}</div><div class="stat-caption">Zona waktu WIB</div></article>
+<article class="stat-card stat-amber"><div class="stat-top"><span>Pengguna baru · 7 hari</span><span class="stat-icon">↗</span></div><div class="stat-value">{{ new_last_7_days }}</div><div class="stat-caption">Pendaftaran terbaru</div></article>
+</section>
+<section class="analytics-grid"><article class="panel chart-panel"><div class="panel-heading"><div><span class="label">AKTIVITAS</span><h2>Pendaftaran pengguna</h2><p>Jumlah akun baru selama 7 hari terakhir</p></div></div><div class="chart-canvas"><canvas id="registration-chart" aria-label="Grafik pendaftaran pengguna selama tujuh hari"></canvas></div></article><article class="panel chart-panel donut-panel"><div class="panel-heading"><div><span class="label">KOMPOSISI</span><h2>Pengguna</h2><p>Baru dalam 7 hari dan pengguna lama</p></div></div><div class="donut-canvas"><canvas id="user-composition-chart" aria-label="Perbandingan pengguna baru dan lama"></canvas></div><div class="chart-legend"><span><i class="legend-teal"></i> Baru · 7 hari</span><span><i class="legend-indigo"></i> Sebelumnya</span></div></article></section>
+<section class="panel recent-users"><div class="panel-heading"><div><span class="label">AKUN</span><h2>Pengguna terbaru</h2><p>Lima akun dengan pendaftaran terbaru</p></div><span class="count-badge">{{ total_users }} AKUN</span></div><div class="table-wrap"><table class="users-table"><thead><tr><th>NAMA</th><th>USERNAME</th><th>TANGGAL DAFTAR (WIB)</th><th>STATUS</th></tr></thead><tbody>{% for user in recent_users %}<tr><td><div class="student-cell"><span class="student-avatar avatar-color-{{ loop.index0 % 5 }}">{{ user.full_name[0]|upper }}</span><div><strong>{{ user.full_name }}</strong><small>Pengguna</small></div></div></td><td class="mono">{{ user.username }}</td><td>{{ user.created_at_wib }}</td><td><span class="active-badge">Aktif</span></td></tr>{% else %}<tr><td colspan="4"><div class="empty-state"><span>✳</span><strong>Belum ada pengguna</strong><small>Daftar akun untuk melihat aktivitas pengguna.</small></div></td></tr>{% endfor %}</tbody></table></div><div class="table-foot"><span><span class="status-dot"></span> Data akun dari Supabase</span><span>Menampilkan {{ recent_users|length }} akun</span></div></section>
+<section class="student-section"><div class="section-title"><div><span class="label">DATA AKADEMIK</span><h2>Direktori mahasiswa</h2></div><span class="count-badge">{{ total }} MAHASISWA</span></div><section class="content-grid">
+<article class="panel table-panel"><div class="panel-heading"><div><span class="label">DIREKTORI</span><h2>Data mahasiswa</h2><p>{{ total }} mahasiswa terdaftar</p></div><span class="count-badge">{{ total }} DATA</span></div><div class="table-wrap"><table><thead><tr><th>MAHASISWA</th><th>NIM</th><th>PROGRAM STUDI</th><th>EMAIL</th><th class="actions-heading">AKSI</th></tr></thead><tbody>
+{% for student in students %}<tr><td><div class="student-cell"><span class="student-avatar avatar-color-{{ loop.index0 % 5 }}">{{ student.nama[0]|upper }}</span><div><strong>{{ student.nama }}</strong><small>Mahasiswa</small></div></div></td><td class="mono">{{ student.nim }}</td><td>{{ student.program_studi }}</td><td class="email-cell">{{ student.email or '—' }}</td><td><div class="row-actions"><button class="icon-button edit-trigger" type="button" aria-label="Ubah {{ student.nama }}" data-id="{{ student.id }}" data-nim="{{ student.nim }}" data-nama="{{ student.nama }}" data-prodi="{{ student.program_studi }}" data-email="{{ student.email }}">✎</button><form method="post" action="{{ url_for('delete_student', student_id=student.id) }}" onsubmit="return confirm('Hapus data {{ student.nama }}?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button delete-button" type="submit" aria-label="Hapus {{ student.nama }}">⌫</button></form></div></td></tr>
+{% else %}<tr><td colspan="5"><div class="empty-state"><span>✳</span><strong>Belum ada data mahasiswa</strong><small>Tambahkan mahasiswa pertama melalui formulir di samping.</small></div></td></tr>{% endfor %}
+</tbody></table></div><div class="table-foot"><span><span class="status-dot"></span> Sinkron langsung dengan database</span><span>Menampilkan {{ students|length }} data</span></div></article>
+<aside class="panel form-panel"><div class="panel-heading"><div><span class="label" id="form-label">FORMULIR</span><h2 id="form-title">Tambah mahasiswa</h2><p>Lengkapi informasi mahasiswa.</p></div><span class="plus-mark" id="form-mark">＋</span></div><form id="student-form" method="post" action="{{ url_for('add_student') }}" class="form-stack compact-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>NIM <span class="required">*</span><input class="plain-input" name="nim" maxlength="30" placeholder="Contoh: 2231040" required></label><label>Nama lengkap <span class="required">*</span><input class="plain-input" name="nama" maxlength="120" placeholder="Nama mahasiswa" required></label><label>Program studi <span class="required">*</span><input class="plain-input" name="program_studi" maxlength="120" placeholder="Contoh: Sistem Informasi" required></label><label>Email <span class="muted-label">(opsional)</span><input class="plain-input" type="email" name="email" maxlength="254" placeholder="nama@email.com"></label><button class="button button-primary button-full" id="submit-button" type="submit">Simpan data <span>→</span></button><button class="button button-cancel button-full hidden" id="cancel-edit" type="button">Batal mengubah</button></form><div class="form-note"><span>✦</span> Kolom bertanda <b>*</b> wajib diisi.</div></aside></section></section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const chartLabels = {{ chart_labels|tojson }};
+const chartValues = {{ chart_values|tojson }};
+const chartContext = document.getElementById('registration-chart').getContext('2d');
+const registrationFill = chartContext.createLinearGradient(0, 0, 0, 260);
+registrationFill.addColorStop(0, 'rgba(79,70,229,.24)');
+registrationFill.addColorStop(1, 'rgba(79,70,229,0)');
+new Chart(chartContext, {type:'line', data:{labels:chartLabels,datasets:[{data:chartValues,borderColor:'#4f46e5',backgroundColor:registrationFill,fill:true,tension:.35,cubicInterpolationMode:'monotone',pointRadius:3,pointBackgroundColor:'#4f46e5',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#8993a4',font:{family:'Plus Jakarta Sans'}}},y:{beginAtZero:true,grid:{color:'#eef0f6'},ticks:{precision:0,color:'#8993a4'}}}}});
+new Chart(document.getElementById('user-composition-chart'), {type:'doughnut',data:{labels:['Baru · 7 hari','Sebelumnya'],datasets:[{data:[{{ new_last_7_days }},{{ old_users }}],backgroundColor:['#0d9488','#a5b4fc'],borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{display:false}}}});
+</script>
+<script>
+const form = document.getElementById('student-form');
+const fields = ['nim', 'nama', 'program_studi', 'email'];
+document.querySelectorAll('.edit-trigger').forEach(button => button.addEventListener('click', () => {
+  fields.forEach(name => form.elements[name].value = name === 'program_studi' ? button.dataset.prodi : button.dataset[name]);
+  form.action = `/mahasiswa/${button.dataset.id}/ubah`;
+  document.getElementById('form-title').textContent = 'Ubah mahasiswa';
+  document.getElementById('form-label').textContent = 'EDIT DATA';
+  document.getElementById('submit-button').innerHTML = 'Simpan perubahan <span>→</span>';
+  document.getElementById('cancel-edit').classList.remove('hidden');
+  form.scrollIntoView({behavior: 'smooth', block: 'center'});
+}));
+document.getElementById('cancel-edit').addEventListener('click', () => {
+  form.reset(); form.action = '{{ url_for("add_student") }}';
+  document.getElementById('form-title').textContent = 'Tambah mahasiswa';
+  document.getElementById('form-label').textContent = 'FORMULIR';
+  document.getElementById('submit-button').innerHTML = 'Simpan data <span>→</span>';
+  document.getElementById('cancel-edit').classList.add('hidden');
+});
+</script>
+{% endblock %}

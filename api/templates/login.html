@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Masuk{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> PORTAL AKADEMIK</div><h1>Ruang belajar,<br><em>lebih terhubung.</em></h1><p>Kelola informasi akademik dengan mudah, dari mana saja.</p><div class="auth-illustration"><div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div><div class="plant plant-one"></div><div class="plant plant-two"></div><div class="path"></div><span class="spark spark-one">✳</span><span class="spark spark-two">✦</span></div><div class="trust-note"><span class="shield">✓</span> Data Anda tersimpan dengan aman</div></div>
+  <div class="auth-card"><div class="card-heading"><span class="label">SELAMAT DATANG</span><h2>Masuk ke akun</h2><p>Masukkan detail akun untuk melanjutkan.</p></div><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Username<div class="input-wrap"><span class="input-icon">◎</span><input name="username" autocomplete="username" placeholder="Username Anda" required autofocus></div></label><label>Password<div class="input-wrap"><span class="input-icon">⌑</span><input type="password" name="password" autocomplete="current-password" placeholder="Masukkan password" required></div></label><button class="button button-primary button-full" type="submit">Masuk <span>→</span></button></form><div class="auth-bottom">Belum punya akun? <a href="{{ url_for('register') }}">Daftar sekarang</a></div><div class="demo-note">Akun demo: <strong>admin</strong> / <strong>admin123</strong> (jika schema demo digunakan)</div></div>
+</section>
+{% endblock %}
